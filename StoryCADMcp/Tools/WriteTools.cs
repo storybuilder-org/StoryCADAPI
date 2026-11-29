@@ -140,7 +140,7 @@ public static class WriteTools
     }
 
     [McpServerTool(Name = "apply_beat_sheet")]
-    [Description("Applies a named beat sheet template to a Problem element, creating its narrative structure. Call save_outline after to persist.")]
+    [Description("Applies a named beat sheet template to a Problem element, replacing its beats. The elements that were on the old beats still belong to the Problem, on no beat; get_elements_on_no_beat lists them. Call save_outline after to persist.")]
     public static string ApplyBeatSheet(
         StoryCADApi api,
         [Description("GUID of the Problem element")] string problemGuid,
