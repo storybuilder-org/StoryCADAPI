@@ -453,6 +453,52 @@ public class BeatToolsTests
         Assert.IsTrue(result.StartsWith("Error:"), result);
     }
 
+    /// <summary>
+    /// Two Scenes on beats of the Problem, put there against the sequence of the beats:
+    /// first the one on the third beat, then the one on the first beat.
+    /// </summary>
+    private (Guid OnFirstBeat, Guid OnThirdBeat) PutTwoScenesOnBeats()
+    {
+        var onThirdBeat = AddScene("On The Third Beat");
+        var onFirstBeat = AddScene("On The First Beat");
+        BeatTools.AssignBeat(TestDataSetup.Api, _problemGuid, 2, onThirdBeat);
+        BeatTools.AssignBeat(TestDataSetup.Api, _problemGuid, 0, onFirstBeat);
+        return (Guid.Parse(onFirstBeat), Guid.Parse(onThirdBeat));
+    }
+
+    private List<Guid> ElementsOnNoBeat() =>
+        TestDataSetup.Api.GetElementsOnNoBeat(Guid.Parse(_problemGuid)).Payload.Select(e => e.Guid).ToList();
+
+    [TestMethod]
+    public void ApplyBeatSheet_KeepsMembers()
+    {
+        var (onFirstBeat, onThirdBeat) = PutTwoScenesOnBeats();
+        var otherSheet = TestDataSetup.Api.GetBeatSheetNames().Payload.First(n => n != "Three Act Play");
+
+        var result = WriteTools.ApplyBeatSheet(TestDataSetup.Api, _problemGuid, otherSheet);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        var beats = TestDataSetup.Api.GetProblemStructure(Guid.Parse(_problemGuid)).Payload.Beats.ToList();
+        Assert.IsTrue(beats.All(b => b.LinkedElement == null || b.LinkedElement == Guid.Empty), "Each new beat is empty");
+        CollectionAssert.AreEqual(new[] { onFirstBeat, onThirdBeat }, ElementsOnNoBeat());
+    }
+
+    [TestMethod]
+    public void LoadBeatSheet_KeepsMembers()
+    {
+        var (onFirstBeat, onThirdBeat) = PutTwoScenesOnBeats();
+        var filePath = Path.Combine(TestDataSetup.TempDir, "keeps_members.stbeat");
+        var saveResult = BeatTools.SaveBeatSheet(TestDataSetup.Api, _problemGuid, filePath);
+        Assert.IsFalse(saveResult.StartsWith("Error:"), saveResult);
+
+        var result = BeatTools.LoadBeatSheet(TestDataSetup.Api, _problemGuid, filePath);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        var beats = TestDataSetup.Api.GetProblemStructure(Guid.Parse(_problemGuid)).Payload.Beats.ToList();
+        Assert.IsTrue(beats.All(b => b.LinkedElement == null || b.LinkedElement == Guid.Empty), "Each loaded beat is empty");
+        CollectionAssert.AreEqual(new[] { onFirstBeat, onThirdBeat }, ElementsOnNoBeat());
+    }
+
     [TestMethod]
     public void GetElement_Problem_HasStructureElements()
     {
