@@ -382,6 +382,92 @@ public class BeatToolsTests
 
     #endregion
 
+    #region Structure elements (StoryCAD issue 1546)
+
+    private string AddScene(string name)
+    {
+        var result = WriteTools.AddElement(TestDataSetup.Api, "Scene", _guids[0].ToString(), name);
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        return ExtractGuid(result);
+    }
+
+    [TestMethod]
+    public void AddProblemElement_WithScene_SceneIsOnNoBeat()
+    {
+        var sceneGuid = AddScene("Scene On No Beat");
+
+        var result = BeatTools.AddProblemElement(TestDataSetup.Api, _problemGuid, sceneGuid);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        var onNoBeat = BeatTools.GetElementsOnNoBeat(TestDataSetup.Api, _problemGuid);
+        Assert.IsTrue(onNoBeat.Contains(sceneGuid), onNoBeat);
+    }
+
+    [TestMethod]
+    public void RemoveProblemElement_SceneOnBeat_LeavesProblemAndBeat()
+    {
+        var sceneGuid = AddScene("Removed Scene");
+        BeatTools.AssignBeat(TestDataSetup.Api, _problemGuid, 0, sceneGuid);
+
+        var result = BeatTools.RemoveProblemElement(TestDataSetup.Api, _problemGuid, sceneGuid);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        Assert.IsFalse(BeatTools.GetElementsOnNoBeat(TestDataSetup.Api, _problemGuid).Contains(sceneGuid));
+        Assert.IsFalse(ReadTools.GetProblemStructure(TestDataSetup.Api, _problemGuid).Contains(sceneGuid));
+    }
+
+    [TestMethod]
+    public void GetElementsOnNoBeat_AfterClearBeat_ListsTheScene()
+    {
+        var sceneGuid = AddScene("Cleared Scene");
+        BeatTools.AssignBeat(TestDataSetup.Api, _problemGuid, 0, sceneGuid);
+        Assert.IsFalse(BeatTools.GetElementsOnNoBeat(TestDataSetup.Api, _problemGuid).Contains(sceneGuid));
+
+        BeatTools.ClearBeat(TestDataSetup.Api, _problemGuid, 0);
+
+        var result = BeatTools.GetElementsOnNoBeat(TestDataSetup.Api, _problemGuid);
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        Assert.IsTrue(result.Contains(sceneGuid), result);
+        Assert.IsTrue(result.Contains("Cleared Scene"), result);
+    }
+
+    [TestMethod]
+    public void MoveBeatElement_ToEmptyBeat_MovesTheScene()
+    {
+        var sceneGuid = AddScene("Moved Scene");
+        BeatTools.AssignBeat(TestDataSetup.Api, _problemGuid, 0, sceneGuid);
+
+        var result = BeatTools.MoveBeatElement(TestDataSetup.Api, _problemGuid, 0, 1);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        var beats = TestDataSetup.Api.GetProblemStructure(Guid.Parse(_problemGuid)).Payload.Beats.ToList();
+        Assert.IsNull(beats[0].LinkedElement);
+        Assert.AreEqual(Guid.Parse(sceneGuid), beats[1].LinkedElement);
+    }
+
+    [TestMethod]
+    public void MoveBeatElement_WithInvalidBeatIndex_ReturnsError()
+    {
+        var result = BeatTools.MoveBeatElement(TestDataSetup.Api, _problemGuid, 0, 99);
+
+        Assert.IsTrue(result.StartsWith("Error:"), result);
+    }
+
+    [TestMethod]
+    public void GetElement_Problem_HasStructureElements()
+    {
+        var sceneGuid = AddScene("Listed Scene");
+        BeatTools.AddProblemElement(TestDataSetup.Api, _problemGuid, sceneGuid);
+
+        var result = ReadTools.GetElement(TestDataSetup.Api, _problemGuid);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        Assert.IsTrue(result.Contains("StructureElements"), result);
+        Assert.IsTrue(result.Contains(sceneGuid), result);
+    }
+
+    #endregion
+
     private static string ExtractGuid(string json)
     {
         var start = json.IndexOf("\"guid\": \"") + 9;
