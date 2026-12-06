@@ -334,7 +334,7 @@ Gets beat sheet templates for structuring narrative.
 |-----------|------|-------------|
 | `sheetName` | string | Optional. Beat sheet name. Omit to list all available sheets. |
 
-**Returns:** List of sheet names, or `{name, description, beats[]}` for the specified sheet.
+**Returns:** List of sheet names, or `{name, description, beats[], link, genres[], focus, size, starred}` for the specified sheet. `link` is the sheet's source, `focus` is `Plot`, `Character` or `Both`, `size` is `Full` or `Mini`, and `starred` is `true` when the writer starred the sheet in the StoryCAD app (read from the app's `Preferences.json`, the file in the table under Collaborator Tools). The two custom items, `Custom Beat Sheet` and `Load Custom Beat Sheet from file...`, return only `{name, description, beats[]}`.
 
 ---
 
@@ -379,7 +379,7 @@ Gets valid example values for a story element property.
 
 These tools run the same Collaborator workflows as the StoryCAD Collaborator window, through the same code. A run sends story elements to the Collaborator Worker, which returns proposals: a new value for one property of one element. Nothing is written to the outline until you call `accept` or `accept_all`.
 
-**Requirements.** Collaborator is a paid feature. The server uses the Collaborator sign-in of the StoryCAD app installed on the same machine, so sign in to Collaborator in the app once before you use these tools. At start the server copies four sign-in keys (`StoreUserGuid`, `StoreActivationJwt`, `StoreActivationJwtExpiry`, `StoreActivationPath`) from the app's `Preferences.json`, and it reads them again before each run. It never writes the app's file, and no tool result contains the token. When the token has expired, a run returns "Open StoryCAD once to refresh the Collaborator sign-in." Each run is charged to your Collaborator credit, as in the app.
+**Requirements.** Collaborator is a paid feature. The server uses the Collaborator sign-in of the StoryCAD app installed on the same machine, so sign in to Collaborator in the app once before you use these tools. At start the server copies four sign-in keys (`StoreUserGuid`, `StoreActivationJwt`, `StoreActivationJwtExpiry`, `StoreActivationPath`) from the app's `Preferences.json`, and it reads them again before each run. With them it copies the writer's starred beat sheets (`StarredBeatSheets`), so a run marks the same sheets as starred as the app does. It never writes the app's file, and no tool result contains the token. When the token has expired, a run returns "Open StoryCAD once to refresh the Collaborator sign-in." Each run is charged to your Collaborator credit, as in the app.
 
 | Platform | Preferences file the server reads |
 |----------|-----------------------------------|
