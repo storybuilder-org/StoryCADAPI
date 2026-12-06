@@ -112,4 +112,51 @@ public class ResourceToolsTests
 
         Assert.IsTrue(result.StartsWith("Error:"), result);
     }
+
+    // StoryCAD #1730 design part 5.7: with a name, the facts and the star of the sheet. The
+    // stars come from the installed app's Preferences.json; the test points the server at a file.
+    [TestMethod]
+    public void GetBeatSheets_WithName_ReturnsFactsAndStar()
+    {
+        var prefsPath = Path.Combine(TestDataSetup.TempDir, "starred_prefs.json");
+        File.WriteAllText(prefsPath, JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["StarredBeatSheets"] = new[] { "Save The Cat" }
+        }));
+        var priorPath = CollaboratorSignIn.PreferencesPathOverride;
+        CollaboratorSignIn.PreferencesPathOverride = prefsPath;
+        try
+        {
+            using var starred = JsonDocument.Parse(ResourceTools.GetBeatSheets(TestDataSetup.Api, "Save The Cat"));
+            var root = starred.RootElement;
+            Assert.AreEqual("https://savethecat.com/products/books/save-the-cat-the-last-book-on-screenwriting-youll-ever-need",
+                root.GetProperty("link").GetString());
+            Assert.AreEqual(0, root.GetProperty("genres").GetArrayLength());
+            Assert.AreEqual("Both", root.GetProperty("focus").GetString());
+            Assert.AreEqual("Full", root.GetProperty("size").GetString());
+            Assert.IsTrue(root.GetProperty("starred").GetBoolean());
+            Assert.IsTrue(root.GetProperty("beats").GetArrayLength() > 0);
+
+            using var other = JsonDocument.Parse(ResourceTools.GetBeatSheets(TestDataSetup.Api, "Romancing the Beat"));
+            Assert.IsFalse(other.RootElement.GetProperty("starred").GetBoolean());
+            CollectionAssert.AreEqual(new[] { "Romance", "Historical Romance" },
+                other.RootElement.GetProperty("genres").EnumerateArray().Select(g => g.GetString()).ToArray());
+        }
+        finally
+        {
+            CollaboratorSignIn.PreferencesPathOverride = priorPath;
+        }
+    }
+
+    // Design part 5.7 item 5: a custom item is not a beat sheet, so it gets none of the five properties.
+    [TestMethod]
+    public void GetBeatSheets_CustomItem_ReturnsNoFacts()
+    {
+        var result = ResourceTools.GetBeatSheets(TestDataSetup.Api, "Custom Beat Sheet");
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        using var doc = JsonDocument.Parse(result);
+        foreach (var key in new[] { "link", "genres", "focus", "size", "starred" })
+            Assert.IsFalse(doc.RootElement.TryGetProperty(key, out _), key);
+    }
 }
