@@ -348,4 +348,45 @@ public class CollaboratorToolsTests
             StringAssert.Contains(chat, "did not catch");
         });
     }
+
+    // run_workflow reads the writer's stars: the sign-in step that runs before each request copies
+    // StarredBeatSheets from the installed app's Preferences.json, as it copies the sign-in keys.
+    // Problem Beats sends them as beatSheets[].starred (Collaborator #327). An expired token stops
+    // the sign-in, so no Worker call leaves the test; the stars are copied before that check.
+    [TestMethod]
+    public async Task EnsureAsync_InstalledStars_CopiedForTheRun()
+    {
+        var prefsPath = Path.Combine(TestDataSetup.TempDir, "stars_signin_prefs.json");
+        File.WriteAllText(prefsPath, System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["StoreUserGuid"] = Guid.NewGuid().ToString(),
+            ["StoreActivationJwt"] = FakeToken,
+            ["StoreActivationJwtExpiry"] = "2020-01-01T00:00:00Z",
+            ["StoreActivationPath"] = "store",
+            ["StarredBeatSheets"] = new[] { "Fichtean Curve", "Story Circle" }
+        }));
+        var model = Ioc.Default.GetRequiredService<PreferenceService>().Model;
+        var (savedGuid, savedJwt, savedExpiry, savedPath, savedStars) = (model.StoreUserGuid, model.StoreActivationJwt,
+            model.StoreActivationJwtExpiry, model.StoreActivationPath, model.StarredBeatSheets.ToList());
+        var devActivation = Environment.GetEnvironmentVariable("COLLAB_DEV_ACTIVATION");
+        var priorPath = CollaboratorSignIn.PreferencesPathOverride;
+        Environment.SetEnvironmentVariable("COLLAB_DEV_ACTIVATION", null);
+        CollaboratorSignIn.PreferencesPathOverride = prefsPath;
+        try
+        {
+            model.StarredBeatSheets.Clear();
+
+            await CollaboratorSignIn.EnsureAsync();
+
+            CollectionAssert.AreEqual(new[] { "Fichtean Curve", "Story Circle" }, model.StarredBeatSheets);
+        }
+        finally
+        {
+            CollaboratorSignIn.PreferencesPathOverride = priorPath;
+            Environment.SetEnvironmentVariable("COLLAB_DEV_ACTIVATION", devActivation);
+            (model.StoreUserGuid, model.StoreActivationJwt, model.StoreActivationJwtExpiry,
+                model.StoreActivationPath) = (savedGuid, savedJwt, savedExpiry, savedPath);
+            model.StarredBeatSheets = savedStars;
+        }
+    }
 }

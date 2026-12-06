@@ -43,6 +43,9 @@ internal static class CollaboratorSignIn
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var document = await JsonDocument.ParseAsync(stream);
             var root = document.RootElement;
+            // The writer's starred beat sheets ride with the sign-in keys, so a run's Problem
+            // Beats input marks them (StoryCAD #1730, Collaborator #327).
+            Ioc.Default.GetRequiredService<PreferenceService>().Model.StarredBeatSheets = ReadStringList(root, "StarredBeatSheets");
             guid = ReadString(root, "StoreUserGuid");
             jwt = ReadString(root, "StoreActivationJwt");
             activationPath = ReadString(root, "StoreActivationPath");
@@ -77,6 +80,32 @@ internal static class CollaboratorSignIn
         var token = _knownToken;
         return string.IsNullOrEmpty(token) ? text : text.Replace(token, "[token removed]");
     }
+
+    /// <summary>
+    /// StoryCAD #1730: the starred beat sheets in the installed app's Preferences.json. Empty when
+    /// there is no file, no key, or the file cannot be read. Never writes the file.
+    /// </summary>
+    internal static List<string> ReadStarredBeatSheets()
+    {
+        var path = PreferencesPathOverride ?? FindInstalledPreferences();
+        if (path is null || !File.Exists(path))
+            return new List<string>();
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var document = JsonDocument.Parse(stream);
+            return ReadStringList(document.RootElement, "StarredBeatSheets");
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            return new List<string>();
+        }
+    }
+
+    private static List<string> ReadStringList(JsonElement root, string key) =>
+        root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array
+            ? value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!).ToList()
+            : new List<string>();
 
     private static string ReadString(JsonElement root, string key) =>
         root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String

@@ -63,7 +63,7 @@ public static class ResourceTools
     }
 
     [McpServerTool(Name = "get_beat_sheets")]
-    [Description("Gets beat sheet templates for structuring narrative. Without a name, lists all available sheet names. With a name, returns the sheet's description and beats.")]
+    [Description("Gets beat sheet templates for structuring narrative. Without a name, lists all available sheet names. With a name, returns the sheet's description and beats. With a name, the tool also returns the link, the genres, the focus, the size and the star of the sheet.")]
     public static string GetBeatSheets(
         StoryCADApi api,
         [Description("Optional beat sheet name. Omit to list all available beat sheets.")] string? sheetName = null)
@@ -79,13 +79,30 @@ public static class ResourceTools
         if (!sheetResult.IsSuccess) return $"Error: {sheetResult.ErrorMessage}";
 
         var (description, beats) = sheetResult.Payload;
-        var output = new
+        var factsResult = api.GetBeatSheetFacts(sheetName);
+        if (!factsResult.IsSuccess)
+        {
+            // StoryCAD #1730 design part 5.7 item 5: a custom item has no facts and no star.
+            return JsonSerializer.Serialize(new
+            {
+                name = sheetName,
+                description,
+                beats = beats.Select(b => new { title = b.BeatName, notes = b.BeatNotes })
+            }, JsonOptions);
+        }
+
+        var (link, genres, focus, size) = factsResult.Payload;
+        return JsonSerializer.Serialize(new
         {
             name = sheetName,
             description,
-            beats = beats.Select(b => new { title = b.BeatName, notes = b.BeatNotes })
-        };
-        return JsonSerializer.Serialize(output, JsonOptions);
+            beats = beats.Select(b => new { title = b.BeatName, notes = b.BeatNotes }),
+            link,
+            genres,
+            focus,
+            size,
+            starred = CollaboratorSignIn.ReadStarredBeatSheets().Contains(sheetName)
+        }, JsonOptions);
     }
 
     [McpServerTool(Name = "get_conflict_categories")]
