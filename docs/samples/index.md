@@ -23,7 +23,7 @@ Six sample applications that show you the StoryCADLib API in action. The first t
 Every sample needs:
 
 - **.NET 10.0 SDK**
-- **StoryCADLib**: each sample references it as a NuGet package by default (version pinned by `StoryCADLibVersion` in `Directory.Build.props`). Set `UseStoryCADLibNuGet=false` to build against a local [StoryCAD](https://github.com/storybuilder-org/StoryCAD) checkout via `ProjectReference` instead.
+- **StoryCADLib**: the four small samples reference it as a NuGet package (version pinned by `StoryCADLibVersion` in `Directory.Build.props`). Outliner and StoryCADCritter build against a clone of [StoryCAD](https://github.com/storybuilder-org/StoryCAD) beside this repo, on its `dev` branch, through a `ProjectReference`: their desktop target needs a StoryCADLib built on Uno Platform 7, and no released package is.
 
 The Semantic Kernel samples also need:
 

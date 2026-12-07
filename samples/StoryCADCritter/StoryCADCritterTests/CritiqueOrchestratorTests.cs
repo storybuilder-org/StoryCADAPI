@@ -337,6 +337,8 @@ public class CritiqueOrchestratorTests
         {
             { "Protagonist", hero.Payload.ToString() }
         });
+        // A character that no problem seats keeps an empty StoryRole.
+        _api.AddElement(StoryItemType.Character, overviewKey, "Nameless Bystander");
         _api.AddElement(StoryItemType.Scene, overviewKey, "Scene one");
         _api.AddElement(StoryItemType.Scene, overviewKey, "Scene two");
 
@@ -350,7 +352,7 @@ public class CritiqueOrchestratorTests
         Assert.IsFalse(string.IsNullOrWhiteSpace(c), "Completeness pass produced no findings.");
         StringAssert.Contains(c, "Premise");
         StringAssert.Contains(c, "story problem");
-        StringAssert.Contains(c, "Nameless Hero");   // missing StoryRole
+        StringAssert.Contains(c, "Nameless Bystander");   // missing StoryRole
         StringAssert.Contains(c, "Vague Trouble");    // missing antagonist/goal/outcome
     }
 
