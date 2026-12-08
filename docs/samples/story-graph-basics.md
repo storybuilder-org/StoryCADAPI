@@ -41,6 +41,6 @@ This covers the core create-link-query-persist workflow that every StoryCADLib c
 
 ```bash
 cd samples/StoryGraphBasics
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```

@@ -47,8 +47,8 @@ The key pattern is straightforward: extract structured data from the story graph
 export OPENAI_API_KEY="your-key-here"
 
 cd samples/StoryDiagnosticAgent
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
 
 You can optionally set the model (defaults to `gpt-4o-mini`):

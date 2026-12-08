@@ -42,6 +42,6 @@ This demonstrates how to combine `GetElementsByType`, `GetStoryElement`, and `Se
 
 ```bash
 cd samples/StoryMetrics
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```

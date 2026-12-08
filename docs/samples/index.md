@@ -32,13 +32,15 @@ The Semantic Kernel samples also need:
 
 ## Running a Sample
 
-Same pattern for all of them:
+For the four small samples:
 
 ```bash
 cd samples/<sample-folder>
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
+
+Outliner and StoryCADCritter have two targets; their pages give the commands.
 
 For the Semantic Kernel samples, set your API key first:
 
@@ -54,7 +56,7 @@ Each sample lives in its own folder under the `samples/` directory of the [Story
 samples/
   SampleName/
     global.json          # SDK and Uno.Sdk versions
-    SampleName.csproj    # Uno.Sdk console app targeting net10.0-desktop
+    SampleName.csproj    # Uno.Sdk console app targeting net10.0-windows10.0.22621
     Program.cs           # Complete sample code
     README.md            # Quick reference
 ```

@@ -24,8 +24,8 @@ export OPENAI_API_KEY="your-key-here"
 # Optionally set model (defaults to gpt-4o-mini)
 export OPENAI_MODEL="gpt-4o-mini"
 
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
 
 ## API Methods Used
@@ -50,6 +50,6 @@ dotnet run -f net10.0-desktop
 ## Prerequisites
 
 - .NET 10.0 SDK
-- StoryCADLib project reference
+- StoryCADLib NuGet package (version set by `StoryCADLibVersion` in `Directory.Build.props`)
 - `OPENAI_API_KEY` environment variable set
 - Internet access for OpenAI API calls

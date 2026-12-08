@@ -44,6 +44,6 @@ The validation logic combines `GetElementsByType` to enumerate elements, `GetSto
 
 ```bash
 cd samples/ConsistencyValidation
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
