@@ -23,7 +23,7 @@ Six sample applications that show you the StoryCADLib API in action. The first t
 Every sample needs:
 
 - **.NET 10.0 SDK**
-- **StoryCADLib**: each sample references it as a NuGet package by default (version pinned by `StoryCADLibVersion` in `Directory.Build.props`). Set `UseStoryCADLibNuGet=false` to build against a local [StoryCAD](https://github.com/storybuilder-org/StoryCAD) checkout via `ProjectReference` instead.
+- **StoryCADLib**: the four small samples reference it as a NuGet package (version pinned by `StoryCADLibVersion` in `Directory.Build.props`). Outliner and StoryCADCritter build against a clone of [StoryCAD](https://github.com/storybuilder-org/StoryCAD) beside this repo, on its `dev` branch, through a `ProjectReference`: their desktop target needs a StoryCADLib built on Uno Platform 7, and no released package is.
 
 The Semantic Kernel samples also need:
 
@@ -32,13 +32,15 @@ The Semantic Kernel samples also need:
 
 ## Running a Sample
 
-Same pattern for all of them:
+For the four small samples:
 
 ```bash
 cd samples/<sample-folder>
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
+
+Outliner and StoryCADCritter have two targets; their pages give the commands.
 
 For the Semantic Kernel samples, set your API key first:
 
@@ -54,7 +56,7 @@ Each sample lives in its own folder under the `samples/` directory of the [Story
 samples/
   SampleName/
     global.json          # SDK and Uno.Sdk versions
-    SampleName.csproj    # Uno.Sdk console app targeting net10.0-desktop
+    SampleName.csproj    # Uno.Sdk console app targeting net10.0-windows10.0.22621
     Program.cs           # Complete sample code
     README.md            # Quick reference
 ```

@@ -17,9 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SemanticKernel" Version="1.72.0" />
-    <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.72.0" />
-    <PackageReference Include="StoryCADLib" Version="$(StoryCADLibVersion)" ExcludeAssets="contentFiles"
-                      Condition="'$(UseStoryCADLibNuGet)' == 'true'" />
+    <PackageReference Include="Microsoft.SemanticKernel" Version="1.82.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.82.0" />
+    <!-- StoryCADLib from source: no StoryCADLib package is built on Uno Platform 7 yet,
+         and the desktop target cannot compile against a package built on Uno 6 (StoryCADAPI #50). -->
+    <ProjectReference Include="../../../../StoryCAD/StoryCADLib/StoryCADLib.csproj" />
   </ItemGroup>
 </Project>

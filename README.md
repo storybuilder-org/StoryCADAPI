@@ -24,7 +24,7 @@ StoryCADLib is the core library that powers [StoryCAD](https://github.com/storyb
 
 ## Repository Setup
 
-Samples reference StoryCADLib via ProjectReference, so you need both repos as siblings:
+Most samples take StoryCADLib as a NuGet package. Outliner, StoryCADCritter and the MCP server compile it from the StoryCAD repo, so for those you need both repos side by side, with StoryCAD on its `dev` branch:
 
 ```
 dev/src/
@@ -109,15 +109,15 @@ await api.WriteOutline("my-story.stbx");
 
 ### Building and Running Samples
 
-All samples target `net10.0-desktop` and use Uno SDK:
+The four small samples (StoryGraphBasics, StoryMetrics, ConsistencyValidation and StoryDiagnosticAgent) are console apps with one target, `net10.0-windows10.0.22621`:
 
 ```bash
 cd samples/StoryGraphBasics
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
 
-The Outliner and StoryCADCritter samples also have a Windows (WinUI) target, `net10.0-windows10.0.22621`, which requires `-p:Platform=x64` on the build command. The [scripts/](scripts/) folder contains batch files (`build-outliner.cmd` and `build-critter.cmd`) that run those Windows builds.
+The Outliner and StoryCADCritter samples have two targets, `net10.0-desktop` and the Windows (WinUI) target `net10.0-windows10.0.22621`, which requires `-p:Platform=x64` on the build command. The [scripts/](scripts/) folder contains batch files (`build-outliner.cmd` and `build-critter.cmd`) that run those Windows builds.
 
 For Semantic Kernel samples, set your API key first:
 

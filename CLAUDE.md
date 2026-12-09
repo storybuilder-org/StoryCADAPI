@@ -17,13 +17,32 @@ Tracked as sub-issues of **StoryCAD#1246** (Release 4.2 API samples). Active iss
 
 ## Repository Setup
 
-Samples reference StoryCADLib via `ProjectReference` — both repos must be siblings:
+Seven projects compile StoryCADLib from the StoryCAD repo, so StoryCAD must be cloned beside this repo and be on `dev`. The other seven take the NuGet package.
 
 ```
 dev/src/
   StoryCAD/       # Main application + StoryCADLib
   StoryCADAPI/    # This repo
 ```
+
+| Projects | StoryCADLib from |
+|----------|------------------|
+| `StoryCADMcp`, `StoryCADMcp.Tests` | The StoryCAD repo. They need code that no released StoryCADLib has. |
+| The three projects of `samples/StoryCADCritter` and the two of `samples/Outliner` | The StoryCAD repo. Their desktop target needs a StoryCADLib built on Uno Platform 7, and no package is. |
+| `StoryCADCli`, `HeadlessTest`, `StoryCADChat` and the four other samples | The NuGet package, at the version `StoryCADLibVersion` in `Directory.Build.props` gives. |
+
+The version of Uno.Sdk is set in ten `global.json` files. Change all ten together, to the version in StoryCAD's `global.json` on `dev`:
+
+- `global.json` (for `samples/Outliner`, and the .NET SDK version for `StoryCADChat`)
+- `StoryCADCli/global.json`
+- `HeadlessTest/global.json`
+- `StoryCADMcp/global.json`
+- `StoryCADMcp.Tests/global.json`
+- `samples/ConsistencyValidation/global.json`
+- `samples/StoryCADCritter/global.json`
+- `samples/StoryDiagnosticAgent/global.json`
+- `samples/StoryGraphBasics/global.json`
+- `samples/StoryMetrics/global.json`
 
 ## Architecture
 
@@ -44,7 +63,7 @@ dev/src/
 
 **Headless mode**: `BootStrapper.Initialise(headless: true)` configures StoryCADLib without a UI. Required in every sample entry point.
 
-**NuGet vs ProjectReference**: controlled by `UseStoryCADLibNuGet` in `Directory.Build.props`. Currently `true` (NuGet, version pinned by `StoryCADLibVersion`). Set to `false` to use the sibling-clone source.
+**NuGet vs ProjectReference**: the projects that take the package use the version `StoryCADLibVersion` in `Directory.Build.props` gives. Keep `UseStoryCADLibNuGet` at `true`: no project has a `ProjectReference` for `false`, so at `false` those projects get no StoryCADLib and don't compile. The projects that compile StoryCADLib from source (see Repository Setup) don't read it.
 
 ### Outliner sample architecture
 
@@ -91,7 +110,7 @@ The repo has no solution file for the whole repo. Each sample builds by itself.
 ```powershell
 # One sample
 cd samples/StoryGraphBasics
-dotnet build -f net10.0-desktop
+dotnet build
 
 # The Outliner and StoryCADCritter samples
 scripts\build-outliner.cmd

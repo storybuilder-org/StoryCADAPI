@@ -15,8 +15,8 @@ A foundational "hello world" sample for the StoryCADLib API. Creates a story out
 ## How to Run
 
 ```bash
-dotnet build -f net10.0-desktop
-dotnet run -f net10.0-desktop
+dotnet build
+dotnet run
 ```
 
 ## API Methods Used
@@ -37,4 +37,4 @@ dotnet run -f net10.0-desktop
 ## Prerequisites
 
 - .NET 10.0 SDK
-- StoryCADLib project reference (relative path: `../../StoryCAD/StoryCADLib/StoryCADLib.csproj`)
+- StoryCADLib NuGet package (version set by `StoryCADLibVersion` in `Directory.Build.props`)

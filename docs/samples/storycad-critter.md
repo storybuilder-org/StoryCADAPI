@@ -67,7 +67,7 @@ On Windows, build the WinUI target:
 
 ```bash
 cd samples/StoryCADCritter
-dotnet build -f net10.0-windows10.0.22621 -p:Platform=x64
+dotnet build StoryCADCritter.csproj -f net10.0-windows10.0.22621 -p:Platform=x64
 ```
 
 From the repo root, `.\scripts\build-critter.cmd` runs this build.
