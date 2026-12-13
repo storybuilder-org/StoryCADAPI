@@ -3,9 +3,6 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
-# Local-only dev notes (kept out of the repo by design)
-devdocs/*.local.md
-
 # User-specific files
 *.rsuser
 *.suo
@@ -444,8 +441,6 @@ samples/Outliner/OutlinerTests/**/*.rating.json
 
 
 
-# Developer session notes — not for public repo
-devdocs/
 
 # Jekyll / Just the Docs documentation build output
 _site/
