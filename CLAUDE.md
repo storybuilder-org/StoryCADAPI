@@ -59,8 +59,6 @@ The version of Uno.Sdk is set in ten `global.json` files. Change all ten togethe
 
 ### Key patterns
 
-**OperationResult**: all API methods return `OperationResult<T>` — always check `IsSuccess` before using `Payload`.
-
 **Headless mode**: `BootStrapper.Initialise(headless: true)` configures StoryCADLib without a UI. Required in every sample entry point.
 
 **NuGet vs ProjectReference**: the projects that take the package use the version `StoryCADLibVersion` in `Directory.Build.props` gives. Keep `UseStoryCADLibNuGet` at `true`: no project has a `ProjectReference` for `false`, so at `false` those projects get no StoryCADLib and don't compile. The projects that compile StoryCADLib from source (see Repository Setup) don't read it.
@@ -119,4 +117,4 @@ scripts\build-critter.cmd
 
 There are three MSTest projects: `StoryCADMcp.Tests`, `samples/Outliner/OutlinerTests` and `samples/StoryCADCritter/StoryCADCritterTests`. The repo states no test command.
 
-The development process is not in this file.
+The development process is `process.md` in the repo `storybuilder-org/process`.
