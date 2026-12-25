@@ -135,6 +135,19 @@ public static class ReadTools
         return JsonSerializer.Serialize(output, JsonOptions);
     }
 
+    [McpServerTool(Name = "get_beat_tree")]
+    [Description("Reads the whole beat tree of the open outline in one call: the Story Problem and every Problem under it, one column each, in the order of the Beat Tree window. Column 1 is the Story Problem. Each column has its number, level, problemGuid, problemName, beatSheetName, beats (index from 0, title, description, element) and elementsOnNoBeat. To change a column, pass its problemGuid to apply_beat_sheet, assign_beat or another beat tool. Do not use the column number to find a column again: a change to the beats can change the order. Read the tree again when you need the new order, or after beats are added, moved or deleted; putting an element on a beat changes no GUID and no beat index. In an old outline, a beat can still name an element that is in the trash; a Problem in the trash has no column. Returns an error when the outline has no Story Problem.")]
+    public static string GetBeatTree(StoryCADApi api)
+    {
+        if (api.CurrentModel == null)
+            return "Error: No outline is currently open. Call open_outline first.";
+
+        var result = api.GetBeatTree();
+        if (!result.IsSuccess) return $"Error: {result.ErrorMessage}";
+
+        return JsonSerializer.Serialize(result.Payload, JsonOptions);
+    }
+
     private static object BuildTree(ObservableCollection<StoryNodeItem> nodes)
     {
         return nodes.Select(node => new

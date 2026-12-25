@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using StoryCADLib.Models;
 using StoryCADMcp.Tools;
@@ -139,5 +140,68 @@ public class ReadToolsTests
         var result = ReadTools.GetStructure(TestDataSetup.Api);
 
         Assert.IsTrue(result.StartsWith("Error:"), result);
+    }
+
+    [TestMethod]
+    public void GetBeatTree_WithStoryProblem_ReturnsColumns()
+    {
+        var api = TestDataSetup.Api;
+        var overview = api.CurrentModel.StoryElements.OfType<OverviewModel>().First();
+        var story = api.AddElement(StoryItemType.Problem, overview.Uuid.ToString(), "Story").Payload;
+        var child = api.AddElement(StoryItemType.Problem, overview.Uuid.ToString(), "Child").Payload;
+        var scene = api.AddElement(StoryItemType.Scene, overview.Uuid.ToString(), "Waiting").Payload;
+        overview.StoryProblem = story;
+        api.CreateBeat(story, "Empty", "Nothing here");
+        api.CreateBeat(story, "Filled", "The child is here");
+        api.AssignElementToBeat(story, 1, child);
+        api.AddElementToProblem(story, scene);
+
+        var result = ReadTools.GetBeatTree(api);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        using var json = JsonDocument.Parse(result);
+        var columns = json.RootElement.EnumerateArray().ToList();
+        var expected = api.GetBeatTree().Payload;
+        Assert.AreEqual(2, columns.Count);
+        for (var i = 0; i < columns.Count; i++)
+        {
+            Assert.AreEqual(expected[i].Number, columns[i].GetProperty("number").GetInt32());
+            Assert.AreEqual(expected[i].Level, columns[i].GetProperty("level").GetInt32());
+            Assert.AreEqual(expected[i].ProblemGuid, columns[i].GetProperty("problemGuid").GetGuid());
+            Assert.AreEqual(expected[i].ProblemName, columns[i].GetProperty("problemName").GetString());
+            Assert.AreEqual(expected[i].BeatSheetName, columns[i].GetProperty("beatSheetName").GetString());
+            var beats = columns[i].GetProperty("beats").EnumerateArray().ToList();
+            CollectionAssert.AreEqual(expected[i].Beats.Select(b => b.Index).ToList(),
+                beats.Select(b => b.GetProperty("index").GetInt32()).ToList());
+            CollectionAssert.AreEqual(expected[i].Beats.Select(b => b.Title).ToList(),
+                beats.Select(b => b.GetProperty("title").GetString()).ToList());
+        }
+
+        var storyBeats = columns[0].GetProperty("beats");
+        Assert.AreEqual(JsonValueKind.Null, storyBeats[0].GetProperty("element").ValueKind);
+        Assert.AreEqual(child, storyBeats[1].GetProperty("element").GetProperty("guid").GetGuid());
+        var waiting = columns[0].GetProperty("elementsOnNoBeat")[0];
+        Assert.AreEqual(scene, waiting.GetProperty("guid").GetGuid());
+        Assert.AreEqual("Scene", waiting.GetProperty("type").GetString());
+    }
+
+    [TestMethod]
+    public void GetBeatTree_NoStoryProblem_ReturnsError()
+    {
+        TestDataSetup.Api.CurrentModel.StoryElements.OfType<OverviewModel>().First().StoryProblem = Guid.Empty;
+
+        var result = ReadTools.GetBeatTree(TestDataSetup.Api);
+
+        StringAssert.StartsWith(result, "Error: This outline has no beat tree");
+    }
+
+    [TestMethod]
+    public void GetBeatTree_NoOutline_ReturnsError()
+    {
+        TestDataSetup.Api.CurrentModel = null;
+
+        var result = ReadTools.GetBeatTree(TestDataSetup.Api);
+
+        Assert.AreEqual("Error: No outline is currently open. Call open_outline first.", result);
     }
 }
