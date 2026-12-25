@@ -164,7 +164,7 @@ Reads the whole beat tree in one call: the Story Problem and every Problem under
 
 **Returns:** JSON array of `{number, level, problemGuid, problemName, beatSheetName, beats[], elementsOnNoBeat[]}`. A beat is `{index, title, description, element}`. An element is `{guid, name, type}`, or `null` on an empty beat.
 
-To change a column, pass its `problemGuid` to `apply_beat_sheet`, `assign_beat` or another beat tool. The column numbers can change when the beats change. Read the tree again when you need the new order, or after beats are added, moved or deleted. An outline with no Story Problem returns an error.
+To change a column, pass its `problemGuid` to `apply_beat_sheet`, `assign_beat` or another beat tool. The column numbers can change when the beats change. Read the tree again when you need the new order, or after beats are added, moved, deleted or replaced by a beat sheet. An outline with no Story Problem returns an error.
 
 ---
 
