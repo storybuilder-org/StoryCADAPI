@@ -121,8 +121,9 @@ Gets full detail for a single story element by its GUID, including all propertie
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `guid` | string | The GUID of the element to retrieve |
+| `includeImageData` | boolean | Optional. When `true`, each image includes its Base64 `ImageData`. Default: `false` |
 
-**Returns:** Serialized element with all fields.
+**Returns:** Serialized element with all fields. A Character, Setting, Scene or Notes element has an `Images` array. Each image in it has `Id`, `ContentType`, `FileName` and `Caption`, and also `ImageData` when `includeImageData` is `true`.
 
 ---
 

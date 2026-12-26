@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using StoryCADLib.Models;
 using StoryCADLib.Services.API;
@@ -60,10 +61,11 @@ public static class ReadTools
     }
 
     [McpServerTool(Name = "get_element")]
-    [Description("Gets full detail for a single story element by its GUID, including all properties and fields.")]
+    [Description("Gets full detail for a single story element by its GUID, including all properties and fields. Images are listed without their ImageData unless includeImageData is true.")]
     public static string GetElement(
         StoryCADApi api,
-        [Description("The GUID of the element to retrieve")] string guid)
+        [Description("The GUID of the element to retrieve")] string guid,
+        [Description("When true, include the Base64 ImageData of each image. Defaults to false because image data is large.")] bool includeImageData = false)
     {
         if (api.CurrentModel == null)
             return "Error: No outline is currently open. Call open_outline first.";
@@ -75,7 +77,23 @@ public static class ReadTools
         if (!result.IsSuccess) return $"Error: {result.ErrorMessage}";
 
         // GetElement returns serialized JSON as its payload
-        return result.Payload?.ToString() ?? "null";
+        var json = result.Payload?.ToString() ?? "null";
+        return includeImageData ? json : RemoveImageData(json);
+    }
+
+    /// <summary>
+    /// Removes the Base64 ImageData from each image of a serialized element. The other image fields stay.
+    /// </summary>
+    private static string RemoveImageData(string elementJson)
+    {
+        var element = JsonNode.Parse(elementJson);
+        if (element?["Images"] is not JsonArray { Count: > 0 } images)
+            return elementJson;
+
+        foreach (var image in images)
+            image?.AsObject().Remove("ImageData");
+
+        return element.ToJsonString();
     }
 
     [McpServerTool(Name = "search_text")]
