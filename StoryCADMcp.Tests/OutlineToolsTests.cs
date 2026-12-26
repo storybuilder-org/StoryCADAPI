@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using StoryCADLib.Models;
 using StoryCADMcp.Tools;
 
 namespace StoryCADMcp.Tests;
@@ -105,5 +107,37 @@ public class OutlineToolsTests
         var elements = TestDataSetup.Api.GetAllElements();
         Assert.IsTrue(elements.IsSuccess);
         Assert.IsTrue(elements.Payload.Count > 0);
+    }
+
+    [TestMethod]
+    [DataRow(StoryItemType.Character)]
+    [DataRow(StoryItemType.Setting)]
+    [DataRow(StoryItemType.Scene)]
+    [DataRow(StoryItemType.Notes)]
+    public async Task OpenSaveClose_RoundTrip_PreservesImages(StoryItemType type)
+    {
+        // Arrange
+        await TestDataSetup.CreateTestOutline("Image Round Trip Test");
+        var (guid, image) = TestDataSetup.AddElementWithImage(type);
+        var path = await TestDataSetup.SaveToTemp($"image_roundtrip_{type}.stbx");
+        OutlineTools.CloseOutline(TestDataSetup.Api);
+
+        // Act
+        await OutlineTools.OpenOutline(TestDataSetup.Api, path);
+        // Reading an element must not change what is saved.
+        ReadTools.GetElement(TestDataSetup.Api, guid.ToString());
+        var saved = await OutlineTools.SaveOutline(TestDataSetup.Api);
+        OutlineTools.CloseOutline(TestDataSetup.Api);
+        await OutlineTools.OpenOutline(TestDataSetup.Api, path);
+
+        // Assert
+        StringAssert.Contains(saved, "Outline saved");
+        var result = ReadTools.GetElement(TestDataSetup.Api, guid.ToString(), includeImageData: true);
+        using var json = JsonDocument.Parse(result);
+        var images = json.RootElement.GetProperty("Images");
+        Assert.AreEqual(1, images.GetArrayLength());
+        Assert.AreEqual(image.Id, images[0].GetProperty("Id").GetGuid());
+        Assert.AreEqual(image.ImageData, images[0].GetProperty("ImageData").GetString());
+        Assert.AreEqual(image.Caption, images[0].GetProperty("Caption").GetString());
     }
 }

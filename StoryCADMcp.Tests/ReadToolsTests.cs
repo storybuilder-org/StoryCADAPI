@@ -104,6 +104,41 @@ public class ReadToolsTests
     }
 
     [TestMethod]
+    [DataRow(StoryItemType.Character)]
+    [DataRow(StoryItemType.Setting)]
+    [DataRow(StoryItemType.Scene)]
+    [DataRow(StoryItemType.Notes)]
+    public void GetElement_WithImage_ReturnsImageDetailsWithoutImageData(StoryItemType type)
+    {
+        var (guid, image) = TestDataSetup.AddElementWithImage(type);
+
+        var result = ReadTools.GetElement(TestDataSetup.Api, guid.ToString());
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        using var json = JsonDocument.Parse(result);
+        var images = json.RootElement.GetProperty("Images");
+        Assert.AreEqual(1, images.GetArrayLength());
+        Assert.AreEqual(image.Id, images[0].GetProperty("Id").GetGuid());
+        Assert.AreEqual(image.ContentType, images[0].GetProperty("ContentType").GetString());
+        Assert.AreEqual(image.FileName, images[0].GetProperty("FileName").GetString());
+        Assert.AreEqual(image.Caption, images[0].GetProperty("Caption").GetString());
+        Assert.IsFalse(images[0].TryGetProperty("ImageData", out _), result);
+    }
+
+    [TestMethod]
+    public void GetElement_WithIncludeImageData_ReturnsImageData()
+    {
+        var (guid, image) = TestDataSetup.AddElementWithImage(StoryItemType.Character);
+
+        var result = ReadTools.GetElement(TestDataSetup.Api, guid.ToString(), includeImageData: true);
+
+        Assert.IsFalse(result.StartsWith("Error:"), result);
+        using var json = JsonDocument.Parse(result);
+        Assert.AreEqual(image.ImageData,
+            json.RootElement.GetProperty("Images")[0].GetProperty("ImageData").GetString());
+    }
+
+    [TestMethod]
     public void SearchText_WithMatchingText_ReturnsResults()
     {
         // The outline name "Read Test Outline" should be searchable

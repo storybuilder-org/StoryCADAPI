@@ -72,6 +72,23 @@ public static class TestDataSetup
     }
 
     /// <summary>
+    /// Adds an element of the given type to the open outline, with one image attached.
+    /// </summary>
+    public static (Guid Element, StoryImage Image) AddElementWithImage(StoryItemType type)
+    {
+        var overview = Api.CurrentModel.StoryElements.OfType<OverviewModel>().First();
+        var added = Api.AddElement(type, overview.Uuid.ToString(), "Pictured");
+        Assert.IsTrue(added.IsSuccess, $"AddElement failed: {added.ErrorMessage}");
+
+        // A 1x1 PNG
+        const string png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        var image = new StoryImage(Guid.NewGuid(), png, "image/png", "portrait.png") { Caption = "A portrait" };
+        var attached = Api.AddImage(added.Payload, image);
+        Assert.IsTrue(attached.IsSuccess, $"AddImage failed: {attached.ErrorMessage}");
+        return (added.Payload, image);
+    }
+
+    /// <summary>
     /// Saves the current model to a temp file and returns the path.
     /// </summary>
     public static async Task<string> SaveToTemp(string fileName = "test.stbx")
