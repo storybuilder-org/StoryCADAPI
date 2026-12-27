@@ -70,6 +70,13 @@ Reference for the supporting model types:
 | `AddCastMember` | Add character to scene cast |
 | `AddRelationship` | Create relationship between characters |
 
+### Image Operations
+| Method | Description |
+|--------|-------------|
+| `AddImage` | Add a picture to a Character, Setting, Scene or Notes element |
+| `UpdateImageCaption` | Change the caption of a picture |
+| `RemoveImage` | Remove a picture |
+
 ### Trash Operations
 | Method | Description |
 |--------|-------------|

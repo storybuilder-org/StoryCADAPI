@@ -1,6 +1,7 @@
 using System.Text.Json;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using StoryCADLib.Services.IoC;
+using StoryCADLib.Services;
 using StoryCADLib.Services.API;
 using StoryCADCli.Commands;
 
@@ -14,7 +15,8 @@ internal class Program
         {
             Console.Error.WriteLine("Usage: storycad-cli <outline-path> <command> [args...]");
             Console.Error.WriteLine("Commands: list, get, search, structure, add, update, delete,");
-            Console.Error.WriteLine("          link-cast, add-relationship, key-questions, master-plots,");
+            Console.Error.WriteLine("          link-cast, add-relationship, add-image, image-caption,");
+            Console.Error.WriteLine("          remove-image, key-questions, master-plots,");
             Console.Error.WriteLine("          beat-sheets, conflict-categories, stock-scenes,");
             Console.Error.WriteLine("          apply-beats, problem-structure, examples");
             return 1;
@@ -55,6 +57,9 @@ internal class Program
                 "delete" => await WriteCommands.Delete(api, outlinePath, commandArgs),
                 "link-cast" => await WriteCommands.LinkCast(api, outlinePath, commandArgs),
                 "add-relationship" => await WriteCommands.AddRelationship(api, outlinePath, commandArgs),
+                "add-image" => await WriteCommands.AddImage(api, Ioc.Default.GetRequiredService<ImageService>(), outlinePath, commandArgs),
+                "image-caption" => await WriteCommands.UpdateImageCaption(api, outlinePath, commandArgs),
+                "remove-image" => await WriteCommands.RemoveImage(api, outlinePath, commandArgs),
                 "apply-beats" => await WriteCommands.ApplyBeats(api, outlinePath, commandArgs),
                 "problem-structure" => ReadCommands.ProblemStructure(api, commandArgs),
                 _ => HandleUnknownCommand(command)

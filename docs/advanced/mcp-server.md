@@ -11,13 +11,13 @@ StoryCADMcp is a [Model Context Protocol](https://modelcontextprotocol.io/) serv
 
 ## Overview
 
-The server wraps `StoryCADApi` and exposes 47 tools across six categories:
+The server wraps `StoryCADApi` and exposes 50 tools across six categories:
 
 | Category | Tools | Purpose |
 |----------|-------|---------|
 | Outline | 4 | Create, open, save, and close outline files |
 | Read | 6 | List, search, and inspect elements |
-| Write | 10 | Add, update, delete, move, link, and edit list-property entries |
+| Write | 13 | Add, update, delete, move, link, edit list-property entries, and edit pictures |
 | Beat | 12 | Create, edit, assign, move, save, and load the beats of a Problem |
 | Resource | 6 | Query writing reference data (plots, beats, conflicts, etc.) |
 | Collaborator | 9 | Run Collaborator workflows and accept or skip their proposals |
@@ -309,6 +309,47 @@ Removes the entry at the given index from a list-typed property on a story eleme
 
 ---
 
+#### `add_image`
+
+Adds a picture from a file on this computer to a Character, Setting, Scene or Notes element. A picture over 2048 pixels on its longer side is made smaller. A file that does not start like a picture is refused.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element to add the picture to |
+| `path` | string | Absolute path of a PNG, JPEG, GIF, BMP or WebP file |
+| `caption` | string | Optional. Caption for the picture |
+
+**Returns:** JSON with `{guid, imageId, contentType, fileName, caption}`. The other two image tools take `imageId`.
+
+---
+
+#### `update_image_caption`
+
+Changes the caption of a picture on an element. An empty caption clears it.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element the picture is on |
+| `imageId` | string | ID of the picture, from `add_image` or from `Images` in `get_element` |
+| `caption` | string | The new caption |
+
+**Returns:** Confirmation with `{guid, imageId, caption, updated}`.
+
+---
+
+#### `remove_image`
+
+Removes a picture from an element.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element the picture is on |
+| `imageId` | string | ID of the picture, from `add_image` or from `Images` in `get_element` |
+
+**Returns:** Confirmation with `{guid, imageId, removed}`.
+
+---
+
 ### Resource Tools
 
 These tools provide access to StoryCAD's built-in writing reference data. They do not require an open outline.
@@ -521,7 +562,7 @@ Shows or changes the Collaborator settings that the next run sends. Omit an argu
 StoryCADMcp bridges two dependency injection containers:
 
 1. **StoryCADLib DI**: initialized via `BootStrapper.Initialise(headless: true)`, which populates `Ioc.Default` with all StoryCADLib services
-2. **MCP Host DI**: the .NET Generic Host container, which gets the `StoryCADApi` singleton registered into it
+2. **MCP Host DI**: the .NET Generic Host container, which gets the `StoryCADApi` and `ImageService` singletons registered into it
 
 ```
 Program.cs
@@ -529,15 +570,15 @@ Program.cs
 ├── BootStrapper.Initialise(headless: true)   ← StoryCADLib DI
 ├── KernelFactory.ClientName = "mcp"          ← the Worker journal counts MCP use
 ├── CollaboratorSignIn.EnsureAsync()          ← copies the app's Collaborator sign-in
-├── Ioc.Default.GetRequiredService<StoryCADApi>()
+├── Ioc.Default.GetRequiredService<StoryCADApi>() and <ImageService>()
 └── Host.CreateApplicationBuilder()
-    ├── services.AddSingleton(api)             ← Bridge into MCP DI
+    ├── services.AddSingleton(...) for both    ← Bridge into MCP DI
     └── services.AddMcpServer()
         ├── WithStdioServerTransport()
         └── WithToolsFromAssembly()            ← Discovers [McpServerToolType] classes
 ```
 
-Tool classes are static and receive `StoryCADApi` via MCP's constructor injection into tool method parameters.
+Tool classes are static and receive `StoryCADApi`, and `ImageService` where they need it, via MCP's constructor injection into tool method parameters.
 
 ## Dependencies
 

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using StoryCADLib.Models;
+using StoryCADLib.Services;
 using StoryCADLib.Services.API;
 using StoryCADLib.Services.IoC;
 using StoryCADMcp;
@@ -36,6 +37,7 @@ var api = Ioc.Default.GetRequiredService<StoryCADApi>();
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 builder.Services.AddSingleton(api);
+builder.Services.AddSingleton(Ioc.Default.GetRequiredService<ImageService>());
 builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()

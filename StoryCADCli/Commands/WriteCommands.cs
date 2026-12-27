@@ -1,4 +1,5 @@
 using StoryCADLib.Models;
+using StoryCADLib.Services;
 using StoryCADLib.Services.API;
 
 namespace StoryCADCli.Commands;
@@ -142,6 +143,120 @@ public static class WriteCommands
         if (!saveResult.IsSuccess) { Program.WriteError($"Relationship added but save failed: {saveResult.ErrorMessage}"); return 1; }
 
         Program.WriteJson(new { source = sourceGuid.ToString(), target = targetGuid.ToString(), description, linked = true });
+        return 0;
+    }
+
+    public static async Task<int> AddImage(StoryCADApi api, ImageService images, string outlinePath, string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Program.WriteError("Usage: add-image <element-guid> <file> [caption]");
+            return 1;
+        }
+
+        if (!Guid.TryParse(args[0], out var guid))
+        {
+            Program.WriteError($"Invalid GUID: {args[0]}");
+            return 1;
+        }
+
+        var path = args[1];
+        if (!File.Exists(path))
+        {
+            Program.WriteError($"File not found: {path}");
+            return 1;
+        }
+
+        var bytes = await File.ReadAllBytesAsync(path);
+
+        // No file name: with one, DetectContentType trusts its ending.
+        if (ImageService.DetectContentType(null, bytes) == "application/octet-stream")
+        {
+            Program.WriteError($"Not a picture StoryCAD can store: {path}. Use a PNG, JPEG, GIF, BMP or WebP file.");
+            return 1;
+        }
+
+        var image = images.CreateFromBytes(bytes, Path.GetFileName(path));
+        image.ContentType = ImageService.DetectContentType(null, ImageService.GetBytes(image));
+        image.Caption = string.Join(" ", args.Skip(2));
+
+        var result = api.AddImage(guid, image);
+        if (!result.IsSuccess) { Program.WriteError(result.ErrorMessage); return 1; }
+
+        var saveResult = await api.WriteOutline(outlinePath);
+        if (!saveResult.IsSuccess) { Program.WriteError($"Image added but save failed: {saveResult.ErrorMessage}"); return 1; }
+
+        Program.WriteJson(new
+        {
+            guid = guid.ToString(),
+            imageId = image.Id.ToString(),
+            contentType = image.ContentType,
+            fileName = image.FileName,
+            caption = image.Caption
+        });
+        return 0;
+    }
+
+    public static async Task<int> UpdateImageCaption(StoryCADApi api, string outlinePath, string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Program.WriteError("Usage: image-caption <element-guid> <image-id> [caption]");
+            return 1;
+        }
+
+        if (!Guid.TryParse(args[0], out var guid))
+        {
+            Program.WriteError($"Invalid GUID: {args[0]}");
+            return 1;
+        }
+
+        if (!Guid.TryParse(args[1], out var imageId))
+        {
+            Program.WriteError($"Invalid image ID: {args[1]}");
+            return 1;
+        }
+
+        // No caption clears it.
+        var caption = string.Join(" ", args.Skip(2));
+
+        var result = api.UpdateImageCaption(guid, imageId, caption);
+        if (!result.IsSuccess) { Program.WriteError(result.ErrorMessage); return 1; }
+
+        var saveResult = await api.WriteOutline(outlinePath);
+        if (!saveResult.IsSuccess) { Program.WriteError($"Caption updated but save failed: {saveResult.ErrorMessage}"); return 1; }
+
+        Program.WriteJson(new { guid = guid.ToString(), imageId = imageId.ToString(), caption, updated = true });
+        return 0;
+    }
+
+    public static async Task<int> RemoveImage(StoryCADApi api, string outlinePath, string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Program.WriteError("Usage: remove-image <element-guid> <image-id>");
+            return 1;
+        }
+
+        if (!Guid.TryParse(args[0], out var guid))
+        {
+            Program.WriteError($"Invalid GUID: {args[0]}");
+            return 1;
+        }
+
+        if (!Guid.TryParse(args[1], out var imageId))
+        {
+            Program.WriteError($"Invalid image ID: {args[1]}");
+            return 1;
+        }
+
+        var result = api.RemoveImage(guid, imageId);
+        if (!result.IsSuccess) { Program.WriteError(result.ErrorMessage); return 1; }
+
+        var saveResult = await api.WriteOutline(outlinePath);
+        if (!saveResult.IsSuccess) { Program.WriteError($"Image removed but save failed: {saveResult.ErrorMessage}"); return 1; }
+
+        Program.WriteJson(new { guid = guid.ToString(), imageId = imageId.ToString(), removed = true });
         return 0;
     }
 

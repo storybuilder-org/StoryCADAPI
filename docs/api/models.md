@@ -482,6 +482,18 @@ public string BackStory { get; set; }
 
 **Type** `string`
 
+#### Images
+
+The pictures on the element.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Images")]
+public List<StoryImage> Images { get; set; }
+```
+
+**Type** `List<StoryImage>`
+
 ---
 
 ## FolderModel
@@ -514,6 +526,20 @@ Json constructor
 ```csharp
 public FolderModel()
 ```
+
+### Properties
+
+#### Images
+
+The pictures on a Notes element. Always empty for a Folder or a Section.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Images")]
+public List<StoryImage> Images { get; set; }
+```
+
+**Type** `List<StoryImage>`
 
 ---
 
@@ -1389,6 +1415,18 @@ public string Notes { get; set; }
 
 **Type** `string`
 
+#### Images
+
+The pictures on the element.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Images")]
+public List<StoryImage> Images { get; set; }
+```
+
+**Type** `List<StoryImage>`
+
 ---
 
 ## SettingModel
@@ -1562,6 +1600,18 @@ public string Notes { get; set; }
 ```
 
 **Type** `string`
+
+#### Images
+
+The pictures on the element.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Images")]
+public List<StoryImage> Images { get; set; }
+```
+
+**Type** `List<StoryImage>`
 
 ---
 
@@ -1851,6 +1901,101 @@ public ObservableCollection<StoryElement> Problems { get; }
 ```
 
 **Type** `ObservableCollection<StoryElement>`
+
+---
+
+## StoryImage
+
+*Class*: `StoryCADLib.Models.StoryImage`
+
+A picture on a Character, Setting, Scene or Notes element. It is stored inside the outline file. See [Image Operations](storycad-api.md#image-operations).
+
+```csharp
+public class StoryImage
+```
+
+### Constructors
+
+#### StoryImage(Guid, string, string, string)
+
+```csharp
+public StoryImage(Guid id, string imageData, string contentType, string fileName)
+```
+
+**Parameters**
+
+- `id` (`Guid`)
+- `imageData` (`string`)
+- `contentType` (`string`)
+- `fileName` (`string`)
+
+#### StoryImage()
+
+Json constructor
+
+```csharp
+public StoryImage()
+```
+
+### Properties
+
+#### Id
+
+Identifies the picture on its element.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Id")]
+public Guid Id { get; set; }
+```
+
+**Type** `Guid`
+
+#### ImageData
+
+The bytes of the picture, in Base64.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("ImageData")]
+public string ImageData { get; set; }
+```
+
+**Type** `string`
+
+#### ContentType
+
+The kind of picture, for example `image/png`.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("ContentType")]
+public string ContentType { get; set; }
+```
+
+**Type** `string`
+
+#### FileName
+
+The name of the file the picture came from.
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("FileName")]
+public string FileName { get; set; }
+```
+
+**Type** `string`
+
+#### Caption
+
+```csharp
+[JsonInclude]
+[JsonPropertyName("Caption")]
+public string Caption { get; set; }
+```
+
+**Type** `string`
 
 ---
 
