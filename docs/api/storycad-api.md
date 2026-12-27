@@ -819,6 +819,118 @@ def add_relationship(a, b, desc, mirror=False):
 
 ---
 
+## Image Operations
+
+A Character, Setting, Scene or Notes element can hold pictures. Each picture is a [StoryImage](models.md#storyimage), stored inside the outline file.
+
+In C#, make a `StoryImage` from the bytes of a picture file with `ImageService.CreateFromBytes`, then add it with `AddImage`. `CreateFromBytes` makes a picture over 2048 pixels on its longer side smaller. `AddImage` stores the picture it is given, at any size. In Python, `add_image` takes the path of the file and does both steps.
+
+The Python calls need StoryCAD 4.4 or later. On Linux, Python stores a large picture at full size.
+
+<div class="code-tabs" markdown="1">
+
+```csharp
+using StoryCADLib.Services;
+
+var images = Ioc.Default.GetRequiredService<ImageService>();
+var bytes = await File.ReadAllBytesAsync("mara.jpg");
+var image = images.CreateFromBytes(bytes, "mara.jpg");
+image.Caption = "Mara at the harbor";
+
+var added = api.AddImage(characterGuid, image);
+if (added.IsSuccess)
+{
+    api.UpdateImageCaption(characterGuid, image.Id, "Mara, 1911");
+    api.RemoveImage(characterGuid, image.Id);
+}
+```
+
+```python
+image_id = sc.add_image(character, "mara.jpg", "Mara at the harbor")
+sc.update_image_caption(character, image_id, "Mara, 1911")
+sc.remove_image(character, image_id)
+```
+
+</div>
+
+`CreateFromBytes` does not check that the bytes are a picture. To check first, call `ImageService.DetectContentType(null, bytes)`: it returns `application/octet-stream` when the bytes do not start like a PNG, JPEG, GIF, BMP or WebP file. Python's `add_image` makes this check and raises `StoryCADError`.
+
+### AddImage
+
+Adds a picture to an element. Fails when the element cannot hold pictures.
+
+<div class="code-tabs" markdown="1">
+
+```csharp
+public OperationResult<bool> AddImage(Guid element, StoryImage image)
+```
+
+```python
+def add_image(element, path, caption=""):  # returns the picture's ID
+    ...
+```
+
+</div>
+
+**Parameters:**
+| Name | Type | Description |
+|------|------|-------------|
+| `element` | Guid | GUID of a Character, Setting, Scene or Notes element |
+| `image` | StoryImage | The picture. `Id` and `ImageData` must not be empty. |
+
+---
+
+### UpdateImageCaption
+
+Changes the caption of a picture. An empty caption clears it. Fails when the element has no picture with that ID.
+
+<div class="code-tabs" markdown="1">
+
+```csharp
+public OperationResult<bool> UpdateImageCaption(Guid element, Guid imageId, string caption)
+```
+
+```python
+def update_image_caption(element, image_id, caption):
+    ...
+```
+
+</div>
+
+**Parameters:**
+| Name | Type | Description |
+|------|------|-------------|
+| `element` | Guid | GUID of the element the picture is on |
+| `imageId` | Guid | `Id` of the picture |
+| `caption` | string | The new caption |
+
+---
+
+### RemoveImage
+
+Removes a picture from an element. Fails when the element has no picture with that ID.
+
+<div class="code-tabs" markdown="1">
+
+```csharp
+public OperationResult<bool> RemoveImage(Guid element, Guid imageId)
+```
+
+```python
+def remove_image(element, image_id):
+    ...
+```
+
+</div>
+
+**Parameters:**
+| Name | Type | Description |
+|------|------|-------------|
+| `element` | Guid | GUID of the element the picture is on |
+| `imageId` | Guid | `Id` of the picture |
+
+---
+
 ## Trash Operations
 
 ### RestoreFromTrash

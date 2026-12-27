@@ -11,13 +11,13 @@ StoryCADMcp is a [Model Context Protocol](https://modelcontextprotocol.io/) serv
 
 ## Overview
 
-The server wraps `StoryCADApi` and exposes 47 tools across six categories:
+The server wraps `StoryCADApi` and exposes 50 tools across six categories:
 
 | Category | Tools | Purpose |
 |----------|-------|---------|
 | Outline | 4 | Create, open, save, and close outline files |
 | Read | 6 | List, search, and inspect elements |
-| Write | 10 | Add, update, delete, move, link, and edit list-property entries |
+| Write | 13 | Add, update, delete, move, link, edit list-property entries, and edit pictures |
 | Beat | 12 | Create, edit, assign, move, save, and load the beats of a Problem |
 | Resource | 6 | Query writing reference data (plots, beats, conflicts, etc.) |
 | Collaborator | 9 | Run Collaborator workflows and accept or skip their proposals |
@@ -306,6 +306,47 @@ Removes the entry at the given index from a list-typed property on a story eleme
 | `index` | int | Zero-based index of the entry to remove |
 
 **Returns:** Confirmation with `{elementGuid, propertyName, index, removed}`.
+
+---
+
+#### `add_image`
+
+Adds a picture from a file on this computer to a Character, Setting, Scene or Notes element. A picture over 2048 pixels on its longer side is made smaller. A file that does not start like a picture is refused.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element to add the picture to |
+| `path` | string | Absolute path of a PNG, JPEG, GIF, BMP or WebP file |
+| `caption` | string | Optional. Caption for the picture |
+
+**Returns:** JSON with `{guid, imageId, contentType, fileName, caption}`. The other two image tools take `imageId`.
+
+---
+
+#### `update_image_caption`
+
+Changes the caption of a picture on an element. An empty caption clears it.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element the picture is on |
+| `imageId` | string | ID of the picture, from `add_image` or from `Images` in `get_element` |
+| `caption` | string | The new caption |
+
+**Returns:** Confirmation with `{guid, imageId, caption, updated}`.
+
+---
+
+#### `remove_image`
+
+Removes a picture from an element.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `guid` | string | GUID of the element the picture is on |
+| `imageId` | string | ID of the picture, from `add_image` or from `Images` in `get_element` |
+
+**Returns:** Confirmation with `{guid, imageId, removed}`.
 
 ---
 
