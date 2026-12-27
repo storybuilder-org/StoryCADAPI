@@ -562,7 +562,7 @@ Shows or changes the Collaborator settings that the next run sends. Omit an argu
 StoryCADMcp bridges two dependency injection containers:
 
 1. **StoryCADLib DI**: initialized via `BootStrapper.Initialise(headless: true)`, which populates `Ioc.Default` with all StoryCADLib services
-2. **MCP Host DI**: the .NET Generic Host container, which gets the `StoryCADApi` singleton registered into it
+2. **MCP Host DI**: the .NET Generic Host container, which gets the `StoryCADApi` and `ImageService` singletons registered into it
 
 ```
 Program.cs
@@ -570,15 +570,15 @@ Program.cs
 ├── BootStrapper.Initialise(headless: true)   ← StoryCADLib DI
 ├── KernelFactory.ClientName = "mcp"          ← the Worker journal counts MCP use
 ├── CollaboratorSignIn.EnsureAsync()          ← copies the app's Collaborator sign-in
-├── Ioc.Default.GetRequiredService<StoryCADApi>()
+├── Ioc.Default.GetRequiredService<StoryCADApi>() and <ImageService>()
 └── Host.CreateApplicationBuilder()
-    ├── services.AddSingleton(api)             ← Bridge into MCP DI
+    ├── services.AddSingleton(...) for both    ← Bridge into MCP DI
     └── services.AddMcpServer()
         ├── WithStdioServerTransport()
         └── WithToolsFromAssembly()            ← Discovers [McpServerToolType] classes
 ```
 
-Tool classes are static and receive `StoryCADApi` via MCP's constructor injection into tool method parameters.
+Tool classes are static and receive `StoryCADApi`, and `ImageService` where they need it, via MCP's constructor injection into tool method parameters.
 
 ## Dependencies
 
